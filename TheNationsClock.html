@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>결연 선교지의 시간</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #4a6fa5 0%, #3d5a80 50%, #2f4858 100%);
+            position: relative;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(106, 90, 205, 0.2) 0%, rgba(255, 140, 105, 0.2) 50%, rgba(255, 200, 100, 0.2) 100%);
+            clip-path: polygon(30% 0, 100% 0, 100% 100%, 0% 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2f4858;
+            margin-bottom: 20px;
+            font-size: clamp(1.5rem, 4vw, 2.6rem);
+            font-weight: 700;
+            letter-spacing: -1px;
+            word-break: keep-all;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #4a6fa5;
+            font-size: 1.2rem;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #d9534f;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .clock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: 15px;
+            width: 100%;
+        }
+
+        .clock-card {
+            background: linear-gradient(135deg, #4a6fa5 0%, #3d5a80 100%);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+        }
+
+        .clock-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .country-name {
+            color: #ffffff;
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-align: center;
+            letter-spacing: 0.3px;
+            word-break: keep-all;
+        }
+
+        .missionaries {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+            margin-bottom: 10px;
+            text-align: center;
+            line-height: 1.5;
+            font-weight: 500;
+            min-height: 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2px;
+            word-break: keep-all;
+        }
+
+        .time-display {
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            transition: background 0.5s ease;
+        }
+
+        .time-display.day {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .time-display.night {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+        }
+
+        .time-display.sunrise {
+            background: linear-gradient(135deg, #2d3748 0%, #ff9a76 30%, #ffd89b 70%, #ffffff 100%);
+        }
+
+        .time-display.sunset {
+            background: linear-gradient(135deg, #ffffff 0%, #ffd89b 30%, #ff9a76 70%, #4a5568 100%);
+        }
+
+        .time {
+            font-size: clamp(1.4rem, 4vw, 1.9rem);
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            transition: color 0.5s ease;
+        }
+
+        .time-display.day .time,
+        .time-display.sunrise .time,
+        .time-display.sunset .time {
+            color: #2f4858;
+        }
+
+        .time-display.night .time {
+            color: #ffffff;
+        }
+
+        .date {
+            font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+            margin-top: 4px;
+            font-weight: 500;
+            transition: color 0.5s ease;
+            word-break: keep-all;
+        }
+
+        .time-display.day .date,
+        .time-display.sunrise .date,
+        .time-display.sunset .date {
+            color: #4a6fa5;
+        }
+
+        .time-display.night .date {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .gmt-offset {
+            font-size: clamp(0.7rem, 1.8vw, 0.75rem);
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 6px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            h1 {
+                margin-bottom: 15px;
+            }
+
+            .clock-grid {
+                gap: 12px;
+            }
+
+            .clock-card {
+                padding: 10px;
+            }
+
+            .missionaries {
+                min-height: 32px;
+                font-size: 0.8rem;
+            }
+
+            .time-display {
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .clock-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .clock-card {
+                padding: 10px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .clock-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .container {
+                padding: 40px 50px;
+            }
+
+            h1 {
+                margin-bottom: 35px;
+            }
+
+            .clock-grid {
+                gap: 20px;
+            }
+
+            .clock-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 결연 선교지의 시간</h1>
+        <div id="content">
+            <div class="loading">데이터를 불러오는 중...</div>
+        </div>
+    </div>
+
+    <script>
+        // ⚙️ 설정: 여기에 구글 스프레드시트 URL을 입력하세요
+        const SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/1Tf0gZgFUC-ZpWeAFY7cgWGtvGi0iKqmqjUDP-R13-AI/edit?usp=sharing';
+        
+        // 국가별 타임존 매핑
+        const timezoneMap = {
+            '감비아': { timezone: 'Africa/Banjul', offset: 0 },
+            '알바니아': { timezone: 'Europe/Tirane', offset: 1 },
+            '불가리아': { timezone: 'Europe/Sofia', offset: 2 },
+            '레바논': { timezone: 'Asia/Beirut', offset: 2 },
+            '타지키스탄': { timezone: 'Asia/Dushanbe', offset: 5 },
+            '카자흐스탄': { timezone: 'Asia/Almaty', offset: 5 },
+            '방글라데시': { timezone: 'Asia/Dhaka', offset: 6 },
+            '스리랑카': { timezone: 'Asia/Colombo', offset: 5.5 },
+            '태국': { timezone: 'Asia/Bangkok', offset: 7 },
+            '태국(치앙라이)': { timezone: 'Asia/Bangkok', offset: 7 },
+            '인도네시아(반둥)': { timezone: 'Asia/Jakarta', offset: 7 },
+            '인도네시아(팔렘방)': { timezone: 'Asia/Jakarta', offset: 7 },
+            '인도네시아': { timezone: 'Asia/Jakarta', offset: 7 },
+            '대한민국': { timezone: 'Asia/Seoul', offset: 9 },
+            '한국': { timezone: 'Asia/Seoul', offset: 9 },
+            '일본': { timezone: 'Asia/Tokyo', offset: 9 },
+            '하와이': { timezone: 'Pacific/Honolulu', offset: -10 }
+        };
+
+        let locations = [];
+
+        async function loadDataFromSheet() {
+            try {
+                // CSV 형식으로 스프레드시트 데이터 가져오기
+                const csvUrl = SPREADSHEET_URL.replace('/edit#gid=', '/export?format=csv&gid=').replace('/edit?usp=sharing', '/export?format=csv');
+                
+                const response = await fetch(csvUrl);
+                if (!response.ok) {
+                    throw new Error('스프레드시트를 불러올 수 없습니다.');
+                }
+                
+                const csvText = await response.text();
+                const rows = csvText.split('\n').slice(1); // 헤더 제외
+                
+                // 국가별로 선교사 그룹화
+                const countryMap = new Map();
+                
+                rows.forEach(row => {
+                    const cols = row.split(',').map(col => col.trim().replace(/^"|"$/g, ''));
+                    const country = cols[0];
+                    const name1 = cols[1];
+                    const name2 = cols[2];
+                    
+                    if (!country) return;
+                    
+                    if (!countryMap.has(country)) {
+                        countryMap.set(country, []);
+                    }
+                    
+                    if (name1) countryMap.get(country).push(name1);
+                    if (name2) countryMap.get(country).push(name2);
+                });
+                
+                // locations 배열 생성
+                locations = Array.from(countryMap.entries()).map(([country, missionaries]) => {
+                    const timezoneInfo = timezoneMap[country] || { timezone: 'Asia/Seoul', offset: 9 };
+                    return {
+                        name: country,
+                        timezone: timezoneInfo.timezone,
+                        offset: timezoneInfo.offset,
+                        missionaries: missionaries
+                    };
+                });
+                
+                locations.sort((a, b) => a.offset - b.offset);
+                
+                // 시계 표시
+                document.getElementById('content').innerHTML = '<div class="clock-grid" id="clockGrid"></div>';
+                updateClocks();
+                setInterval(updateClocks, 1000);
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('content').innerHTML = `
+                    <div class="error">
+                        ❌ 데이터를 불러오는데 실패했습니다.<br><br>
+                        <strong>해결 방법:</strong><br>
+                        1. 구글 스프레드시트의 공유 설정을 "링크가 있는 모든 사용자"로 변경하세요.<br>
+                        2. HTML 파일의 SPREADSHEET_URL을 올바르게 입력했는지 확인하세요.<br>
+                        3. 스프레드시트 형식: 컬럼 - 국가명, 이름1, 이름2
+                    </div>
+                `;
+            }
+        }
+
+        function formatOffset(offset) {
+            const sign = offset >= 0 ? '+' : '';
+            const hours = Math.floor(Math.abs(offset));
+            const minutes = (Math.abs(offset) % 1) * 60;
+            if (minutes > 0) {
+                return `GMT${sign}${offset > 0 ? hours : -hours}:${minutes.toString().padStart(2, '0')}`;
+            }
+            return `GMT${sign}${offset}`;
+        }
+
+        function formatMissionaries(missionaries) {
+            if (missionaries.length <= 2) {
+                return missionaries.join(', ');
+            } else if (missionaries.length <= 4) {
+                const mid = Math.ceil(missionaries.length / 2);
+                return missionaries.slice(0, mid).join(', ') + '<br>' + missionaries.slice(mid).join(', ');
+            } else {
+                return missionaries.slice(0, 3).join(', ') + '<br>' + missionaries.slice(3).join(', ');
+            }
+        }
+
+        function getTimeOfDayClass(timezone) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', {
+                timeZone: timezone,
+                hour: '2-digit',
+                hour12: false
+            });
+            const hour = parseInt(timeString.split(':')[0]);
+
+            if (hour >= 5 && hour < 6) {
+                return 'sunrise';
+            } else if (hour >= 6 && hour < 18) {
+                return 'day';
+            } else if (hour >= 18 && hour < 21) {
+                return 'sunset';
+            } else {
+                return 'night';
+            }
+        }
+
+        function updateClocks() {
+            const clockGrid = document.getElementById('clockGrid');
+            if (!clockGrid) return;
+            
+            clockGrid.innerHTML = '';
+
+            locations.forEach(location => {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('ko-KR', {
+                    timeZone: location.timezone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+
+                const dateString = now.toLocaleDateString('ko-KR', {
+                    timeZone: location.timezone,
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    weekday: 'short'
+                });
+
+                const timeOfDayClass = getTimeOfDayClass(location.timezone);
+
+                const card = document.createElement('div');
+                card.className = 'clock-card';
+                card.innerHTML = `
+                    <div class="country-name">${location.name}</div>
+                    <div class="missionaries">${formatMissionaries(location.missionaries)}</div>
+                    <div class="time-display ${timeOfDayClass}">
+                        <div class="time">${timeString}</div>
+                        <div class="date">${dateString}</div>
+                    </div>
+                    <div class="gmt-offset">${formatOffset(location.offset)}</div>
+                `;
+                clockGrid.appendChild(card);
+            });
+        }
+
+        // 페이지 로드 시 데이터 불러오기
+        loadDataFromSheet();
+    </script>
+</body>
+</html>
